@@ -1,33 +1,42 @@
 from dotenv import load_dotenv
 from mcp.server.fastmcp import FastMCP
-from tavily import TavilyClient
-import os
-from dice_roller import DiceRoller
+from simple_tools import SimpleTools
 
 load_dotenv()
 
-mcp = FastMCP("mcp-server")
-client = TavilyClient(os.getenv("TAVILY_API_KEY"))
+mcp = FastMCP("simple-mcp-server")
+tools = SimpleTools()
 
 @mcp.tool()
-def web_search(query: str) -> str:
-    """Search the web for information about the given query"""
-    search_results = client.get_search_context(query=query)
-    return search_results
+def reverse_text(text: str) -> str:
+    """Reverse any text string"""
+    return tools.reverse_text(text)
 
 @mcp.tool()
-def roll_dice(notation: str, num_rolls: int = 1) -> str:
-    """Roll the dice with the given notation"""
-    roller = DiceRoller(notation, num_rolls)
-    return str(roller)
+def count_words(text: str) -> str:
+    """Count words, characters, and lines in text"""
+    result = tools.count_words(text)
+    return f"Words: {result['words']}\nCharacters: {result['characters']}\nCharacters (no spaces): {result['characters_no_spaces']}\nLines: {result['lines']}"
 
-"""
-Add your own tool here, and then use it through Cursor!
-"""
 @mcp.tool()
-def YOUR_TOOL_NAME(query: str) -> str:
-    """YOUR_TOOL_DESCRIPTION"""
-    return "YOUR_TOOL_RESPONSE"
+def calculate(expression: str) -> str:
+    """Evaluate a mathematical expression. Supports +, -, *, /, **, and parentheses"""
+    return tools.calculate(expression)
+
+@mcp.tool()
+def get_joke() -> str:
+    """Get a random programming joke"""
+    return tools.get_random_joke()
+
+@mcp.tool()
+def transform_text(text: str, operation: str = "upper") -> str:
+    """Transform text with operations: upper, lower, title, capitalize, or swapcase"""
+    return tools.text_transform(text, operation)
+
+@mcp.tool()
+def generate_password(length: int = 12, include_symbols: bool = True) -> str:
+    """Generate a secure random password"""
+    return tools.generate_password(length, include_symbols)
 
 if __name__ == "__main__":
     mcp.run(transport="stdio")
